@@ -39,12 +39,13 @@ h1, h2, h3, p { margin-top: 0; }
 .hero h1 { color: #fff; font-family: Georgia,serif; font-size: clamp(2.7rem,7vw,5.7rem); line-height: .95; margin-bottom: 18px; }
 .hero p:not(.eyebrow) { color: rgba(255,255,255,.88); font-size: clamp(1.05rem,2vw,1.25rem); line-height: 1.6; max-width: 650px; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
-.primary-button,.secondary-button,.whatsapp-button {
+.primary-button,.secondary-button,.whatsapp-button,.consult-button,.reserve-button {
   align-items: center; border: 0; border-radius: 10px; display: inline-flex; font-weight: 850;
   gap: 8px; justify-content: center; min-height: 48px; padding: 0 18px;
 }
-.primary-button,.whatsapp-button { background: #0f756e; color: #fff; box-shadow: 0 12px 28px rgba(15,117,110,.25); }
+.primary-button,.whatsapp-button,.reserve-button { background: #0f756e; color: #fff; box-shadow: 0 12px 28px rgba(15,117,110,.25); }
 .secondary-button { background: #fff; color: #17342d; }
+.consult-button { background: #fff; border: 1px solid #0f756e; color: #0f756e; }
 
 .benefits {
   background: #fff; border-bottom: 1px solid #dfe8e2; display: grid; gap: 16px;
@@ -52,6 +53,14 @@ h1, h2, h3, p { margin-top: 0; }
 }
 .benefits span { align-items: center; color: #3e5b51; display: flex; font-weight: 750; gap: 9px; }
 .benefits svg { color: #0f756e; flex: 0 0 auto; }
+
+.conversion-flow { background: #fff; padding: 70px clamp(18px,5vw,64px); }
+.step-grid { display: grid; gap: 18px; grid-template-columns: repeat(3,minmax(0,1fr)); }
+.step-grid article { background: #f7faf8; border: 1px solid #dce7df; border-radius: 16px; padding: 24px; position: relative; }
+.step-grid article > span { align-items: center; background: #0f756e; border-radius: 999px; color: #fff; display: flex; font-weight: 850; height: 30px; justify-content: center; position: absolute; right: 18px; top: 18px; width: 30px; }
+.step-grid svg { color: #0f756e; height: 32px; margin-bottom: 16px; width: 32px; }
+.step-grid h3 { color: #17342d; font-family: Georgia,serif; font-size: 1.35rem; margin-bottom: 8px; }
+.step-grid p { color: #60736c; line-height: 1.55; margin-bottom: 0; }
 
 .catalog { padding: 70px clamp(18px,5vw,64px); }
 .section-heading { max-width: 720px; margin-bottom: 30px; }
@@ -76,12 +85,14 @@ h1, h2, h3, p { margin-top: 0; }
   grid-template-columns: .85fr 1.15fr; padding: 72px clamp(18px,7vw,110px);
 }
 .quote-copy { padding-top: 18px; }
+.source-chip { background: #d9eee8; border-radius: 999px; color: #145b54; display: inline-flex; font-size: .82rem; font-weight: 800; margin-top: 5px; padding: 8px 12px; }
 .quote-form { background: #fff; border: 1px solid #d6e4dc; border-radius: 16px; box-shadow: 0 18px 44px rgba(25,59,47,.1); display: grid; gap: 15px; padding: clamp(20px,4vw,34px); }
 .quote-form label { color: #314d43; display: grid; font-size: .88rem; font-weight: 800; gap: 7px; }
 .quote-form input,.quote-form select { background: #fbfcfa; border: 1px solid #cbdad2; border-radius: 9px; color: #17342d; min-height: 46px; padding: 0 12px; width: 100%; }
 .quote-form input:focus,.quote-form select:focus { border-color: #0f756e; outline: 3px solid rgba(15,117,110,.12); }
 .form-row { display: grid; gap: 14px; grid-template-columns: 2fr 1fr; }
 .whatsapp-button { margin-top: 5px; }
+.form-actions { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; margin-top: 5px; }
 .quote-form small { color: #71817a; line-height: 1.45; text-align: center; }
 
 footer { align-items: center; background: #102c25; color: #fff; display: flex; gap: 13px; justify-content: space-between; padding: 26px clamp(18px,5vw,64px); }
@@ -94,6 +105,7 @@ footer a { color: #bdece4; font-weight: 800; }
   .card-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .benefits { grid-template-columns: repeat(2,1fr); }
   .quote-section { grid-template-columns: 1fr; }
+  .step-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 620px) {
   .topnav { display: none; }
@@ -101,6 +113,7 @@ footer a { color: #bdece4; font-weight: 800; }
   .card-grid,.benefits { grid-template-columns: 1fr; }
   .catalog { padding-top: 52px; }
   .form-row { grid-template-columns: 1fr; }
+  .form-actions { grid-template-columns: 1fr; }
   footer { align-items: flex-start; flex-wrap: wrap; }
   footer a { width: 100%; }
 }
