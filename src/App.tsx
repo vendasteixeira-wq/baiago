@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { CalendarDays, MapPin, MessageCircle, Ship, UsersRound } from "lucide-react";
+import { CalendarDays, CheckCircle2, CreditCard, MapPin, MessageCircle, Ship, UsersRound } from "lucide-react";
 
 const seller = {
   name: "Antonio Teixeira",
@@ -58,31 +58,57 @@ const experiences: Experience[] = [
   },
 ];
 
+function getTrafficSource() {
+  const params = new URLSearchParams(window.location.search);
+  const campaign = params.get("utm_campaign");
+  const source = params.get("utm_source");
+  const medium = params.get("utm_medium");
+
+  if (source) return [source, medium, campaign].filter(Boolean).join(" / ");
+  if (document.referrer) {
+    try {
+      return new URL(document.referrer).hostname.replace(/^www\./, "");
+    } catch {
+      return "site indicado";
+    }
+  }
+  return "acesso direto";
+}
+
 export function App() {
+  const trafficSource = useMemo(getTrafficSource, []);
   const [form, setForm] = useState({
     experience: experiences[0].title,
+    option: experiences[0].options?.[0] ?? "",
     date: "",
     people: "2",
     pickup: "",
     name: "",
   });
 
-  const message = useMemo(() => {
+  const selectedExperience = experiences.find((item) => item.title === form.experience);
+
+  const buildMessage = (intent: "consult" | "reserve") => {
     const date = form.date
       ? new Intl.DateTimeFormat("pt-BR", { timeZone: "UTC" }).format(new Date(form.date))
       : "a combinar";
     return [
       "Olá, Antonio! Vim pelo site da Bahiago Trip.",
+      `Origem do acesso: ${trafficSource}`,
       `Tenho interesse em: ${form.experience}`,
+      form.option ? `Opção escolhida: ${form.option}` : "",
       `Data: ${date}`,
       `Quantidade de pessoas: ${form.people || "a confirmar"}`,
       `Local de embarque: ${form.pickup || "a combinar"}`,
       `Nome: ${form.name || "não informado"}`,
-      "Pode me enviar preço, disponibilidade e detalhes?",
-    ].join("\n");
-  }, [form]);
+      intent === "reserve"
+        ? "Quero reservar. Confirme o valor, a disponibilidade e me envie o link seguro para pagamento do sinal."
+        : "Pode me enviar preço, disponibilidade e detalhes?",
+    ].filter(Boolean).join("\n");
+  };
 
-  const whatsappLink = `${seller.link}?text=${encodeURIComponent(message)}`;
+  const consultLink = `${seller.link}?text=${encodeURIComponent(buildMessage("consult"))}`;
+  const reserveLink = `${seller.link}?text=${encodeURIComponent(buildMessage("reserve"))}`;
 
   return (
     <main className="app-shell">
@@ -121,6 +147,18 @@ export function App() {
         <span><Ship size={20} /> Passeios terrestres e marítimos</span>
       </section>
 
+      <section className="conversion-flow" id="como-funciona">
+        <div className="section-heading">
+          <p className="eyebrow">Reserva simples e segura</p>
+          <h2>Do passeio escolhido à reserva</h2>
+        </div>
+        <div className="step-grid">
+          <article><span>1</span><CheckCircle2 /><h3>Escolha</h3><p>Selecione o passeio, a data e o número de pessoas.</p></article>
+          <article><span>2</span><MessageCircle /><h3>Confirme</h3><p>Receba pelo WhatsApp o preço, as vagas e os detalhes do roteiro.</p></article>
+          <article><span>3</span><CreditCard /><h3>Garanta a vaga</h3><p>Depois da confirmação, receba o link seguro para pagar o sinal.</p></article>
+        </div>
+      </section>
+
       <section className="catalog" id="passeios">
         <div className="section-heading">
           <p className="eyebrow">Escolha sua experiência</p>
@@ -140,7 +178,11 @@ export function App() {
               <button
                 type="button"
                 onClick={() => {
-                  setForm((current) => ({ ...current, experience: experience.title }));
+                  setForm((current) => ({
+                    ...current,
+                    experience: experience.title,
+                    option: experience.options?.[0] ?? "",
+                  }));
                   document.querySelector("#orcamento")?.scrollIntoView({ behavior: "smooth" });
                 }}
               >
@@ -159,17 +201,29 @@ export function App() {
             Informe os dados básicos. O pedido será enviado ao Antonio para confirmar preço,
             vagas, roteiro e condições antes da reserva.
           </p>
+          <span className="source-chip">Atendimento identificado: {trafficSource}</span>
         </div>
         <form className="quote-form" onSubmit={(event) => event.preventDefault()}>
           <label>
             Passeio
             <select
               value={form.experience}
-              onChange={(event) => setForm({ ...form, experience: event.target.value })}
+              onChange={(event) => {
+                const experience = experiences.find((item) => item.title === event.target.value);
+                setForm({ ...form, experience: event.target.value, option: experience?.options?.[0] ?? "" });
+              }}
             >
               {experiences.map((item) => <option key={item.title}>{item.title}</option>)}
             </select>
           </label>
+          {selectedExperience?.options && (
+            <label>
+              Opção do passeio
+              <select value={form.option} onChange={(event) => setForm({ ...form, option: event.target.value })}>
+                {selectedExperience.options.map((option) => <option key={option}>{option}</option>)}
+              </select>
+            </label>
+          )}
           <div className="form-row">
             <label>
               Data desejada
@@ -188,10 +242,15 @@ export function App() {
             Local de embarque
             <input value={form.pickup} placeholder="Hotel, pousada ou bairro" onChange={(event) => setForm({ ...form, pickup: event.target.value })} />
           </label>
-          <a className="whatsapp-button" href={whatsappLink} target="_blank" rel="noreferrer">
-            <MessageCircle size={20} /> Enviar consulta pelo WhatsApp
-          </a>
-          <small>Nenhuma reserva é confirmada automaticamente. Aguarde a confirmação do atendimento.</small>
+          <div className="form-actions">
+            <a className="consult-button" href={consultLink} target="_blank" rel="noreferrer">
+              <MessageCircle size={20} /> Consultar no WhatsApp
+            </a>
+            <a className="reserve-button" href={reserveLink} target="_blank" rel="noreferrer">
+              <CreditCard size={20} /> Quero reservar
+            </a>
+          </div>
+          <small>O pagamento não acontece neste site. O link do sinal só é enviado após a confirmação de preço e disponibilidade.</small>
         </form>
       </section>
 
